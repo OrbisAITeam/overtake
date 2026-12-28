@@ -239,13 +239,23 @@
 
       if (nextRound.status === 'won') {
         const finalLine = Math.max(0, Number(nextRound.step || 1) - 1);
+        const payoutVal = Number(nextRound.payout || nextRound.cashout || 0);
+        if (typeof window.__wcPushHistory === 'function') {
+          window.__wcPushHistory({
+            time: new Date().toTimeString().slice(0, 5),
+            bet: Number(nextRound.bet || 0),
+            mult: Number(nextRound.multiplier || 0),
+            payout: payoutVal,
+            win: true
+          });
+        }
         return {
           status: 'win',
           bet: formatBet(nextRound.bet),
           isFinished: true,
           isWin: true,
           coeff: Number(nextRound.multiplier || 0),
-          winAmount: Number(nextRound.payout || nextRound.cashout || 0).toFixed(2),
+          winAmount: payoutVal.toFixed(2),
           difficulty,
           lineNumber: finalLine,
           collisionPositions: []
@@ -256,6 +266,15 @@
       const crashLine = Number.isFinite(requestedLine)
         ? requestedLine
         : Math.max(0, Number(nextRound.step || 0));
+      if (typeof window.__wcPushHistory === 'function') {
+        window.__wcPushHistory({
+          time: new Date().toTimeString().slice(0, 5),
+          bet: Number(nextRound.bet || 0),
+          mult: 0,
+          payout: 0,
+          win: false
+        });
+      }
       return {
         status: 'lose',
         bet: formatBet(nextRound.bet),
@@ -285,13 +304,23 @@
       const nextRound = res.data.round || round;
       const difficulty = resolveDifficulty(nextRound);
       const finalLine = Math.max(0, Number(nextRound.step || 1) - 1);
+      const payoutVal = Number(nextRound.payout || nextRound.cashout || 0);
+      if (typeof window.__wcPushHistory === 'function') {
+        window.__wcPushHistory({
+          time: new Date().toTimeString().slice(0, 5),
+          bet: Number(nextRound.bet || 0),
+          mult: Number(nextRound.multiplier || 0),
+          payout: payoutVal,
+          win: true
+        });
+      }
       return {
         status: 'win',
         bet: formatBet(nextRound.bet),
         isFinished: true,
         isWin: true,
         coeff: Number(nextRound.multiplier || 0),
-        winAmount: Number(nextRound.payout || nextRound.cashout || 0).toFixed(2),
+        winAmount: payoutVal.toFixed(2),
         difficulty,
         lineNumber: finalLine,
         collisionPositions: []

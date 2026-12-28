@@ -533,14 +533,18 @@
 	document.addEventListener('dblclick', function(e) { e.preventDefault(); }, { passive: false });
 	var lastTouchEnd = 0;
 	document.addEventListener('touchend', function(e) {
-		if (e.target && e.target.closest && e.target.closest('#io')) return;
+		if (e.target && e.target.closest && e.target.closest('#io, #wc-topbar, #wc-modal-overlay')) return;
 		var now = Date.now();
 		if (now - lastTouchEnd <= 350) e.preventDefault();
 		lastTouchEnd = now;
 	}, { passive: false });
 	document.addEventListener('touchmove', function(e) { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
 
-	// Dynamically load UI kit and Pixi game entry only inside WeCard Lobby
+	// Dynamically load UI kit, top bar, and Pixi game entry only inside WeCard Lobby
+	var topbarScript = document.createElement('script');
+	topbarScript.src = './assets/wecard-topbar.js';
+	document.body.appendChild(topbarScript);
+
 	var kitScript = document.createElement('script');
 	kitScript.src = './assets/io_kit.js';
 	kitScript.onload = function() {
