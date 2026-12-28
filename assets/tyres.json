@@ -1,0 +1,123 @@
+{
+ "truck": {
+  "file": "truck/tyres_truck.webp",
+  "box": [
+   77,
+   742,
+   510,
+   155
+  ],
+  "frames": 8,
+  "pitch": 20.0
+ },
+ "bike_rider": {
+  "file": "bike/tyres_bike_rider.webp",
+  "box": [
+   104,
+   8,
+   55,
+   582
+  ],
+  "frames": 8,
+  "pitch": 16.0
+ },
+ "truck_us_red": {
+  "file": "truck/tyres_truck_us_red.webp",
+  "box": [
+   77,
+   421,
+   344,
+   154
+  ],
+  "frames": 8,
+  "pitch": 13.33
+ },
+ "truck_us_container": {
+  "file": "truck/tyres_truck_us_container.webp",
+  "box": [
+   84,
+   408,
+   327,
+   146
+  ],
+  "frames": 8,
+  "pitch": 13.33
+ },
+ "truck_us_reefer": {
+  "file": "truck/tyres_truck_us_reefer.webp",
+  "box": [
+   83,
+   381,
+   331,
+   178
+  ],
+  "frames": 8,
+  "pitch": 13.33
+ },
+ "truck_us_tarp": {
+  "file": "truck/tyres_truck_us_tarp.webp",
+  "box": [
+   79,
+   391,
+   341,
+   150
+  ],
+  "frames": 8,
+  "pitch": 13.33
+ },
+ "truck_us_ribbed": {
+  "file": "truck/tyres_truck_us_ribbed.webp",
+  "box": [
+   84,
+   412,
+   331,
+   150
+  ],
+  "frames": 8,
+  "pitch": 13.33
+ },
+ "truck_us_navy": {
+  "file": "truck/tyres_truck_us_navy.webp",
+  "box": [
+   93,
+   517,
+   314,
+   109
+  ],
+  "frames": 8,
+  "pitch": 13.33
+ },
+ "truck_us_burgundy": {
+  "file": "truck/tyres_truck_us_burgundy.webp",
+  "box": [
+   79,
+   462,
+   343,
+   105
+  ],
+  "frames": 8,
+  "pitch": 13.33
+ },
+ "truck_us_green": {
+  "file": "truck/tyres_truck_us_green.webp",
+  "box": [
+   77,
+   493,
+   345,
+   106
+  ],
+  "frames": 8,
+  "pitch": 13.33
+ },
+ "truck_us_purple": {
+  "file": "truck/tyres_truck_us_purple.webp",
+  "box": [
+   78,
+   508,
+   340,
+   106
+  ],
+  "frames": 8,
+  "pitch": 13.33
+ }
+}

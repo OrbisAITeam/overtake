@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
+		<meta name="apple-mobile-web-app-capable" content="yes">
+		<title>Overtake • wecard</title>
+		<link rel="stylesheet" href="./assets/io_ui.css">
+		<style>html,body,#canvas{border:0;margin:0;padding:0}html,body{overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;background-color:#07080b;width:100%;height:100%;position:fixed;top:0;bottom:0;left:0;right:0;overflow:hidden}body{color:#fff;touch-action:none}#canvas{touch-action:none;width:100%;height:100%;display:block;position:fixed;top:0;bottom:0;left:0;right:0}#canvas:focus{outline:none}</style>
+		<style id="wc-splash-style">
+			body.wc-loading #io { opacity: 0 !important; pointer-events: none !important; }
+			#io .io-loader { display: none !important; }
+
+			#wc-splash {
+				position: fixed;
+				inset: 0;
+				z-index: 99999;
+				display: flex;
+				flex-direction: column;
+				align-items: center;
+				justify-content: center;
+				padding: 24px 20px;
+				background:
+					radial-gradient(ellipse at 50% 34%, rgba(245, 158, 11, 0.14) 0%, rgba(245, 158, 11, 0.03) 45%, transparent 72%),
+					linear-gradient(180deg, #0b0d12 0%, #11141c 52%, #080a0f 100%);
+				font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+				transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1), transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+				overflow: hidden;
+				pointer-events: auto;
+			}
+			#wc-splash.wc-hide {
+				opacity: 0;
+				transform: scale(1.02);
+				pointer-events: none;
+			}
+			.wc-brand {
+				display: inline-flex;
+				align-items: center;
+				gap: 8px;
+				margin-bottom: 14px;
+			}
+			.wc-brand-icon {
+				width: 24px;
+				height: 24px;
+				display: block;
+				filter: drop-shadow(0 4px 10px rgba(245, 158, 11, 0.32));
+			}
+			.wc-brand-name {
+				font-size: 18px;
+				font-weight: 800;
+				letter-spacing: 0.08em;
+				color: #f8fafc;
+				text-transform: lowercase;
+			}
+			.wc-brand-name span { color: #f59e0b; }
+			.wc-game-logo {
+				width: min(230px, 64vw);
+				height: auto;
+				display: block;
+				margin-bottom: 34px;
+				filter: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.55));
+			}
+			.wc-stage {
+				position: relative;
+				width: min(326px, 86vw);
+				height: 112px;
+				margin-bottom: 18px;
+				overflow: hidden;
+			}
+			.wc-wind {
+				position: absolute;
+				height: 2px;
+				border-radius: 999px;
+				background: linear-gradient(90deg, transparent, rgba(251, 191, 36, 0.45), transparent);
+				animation: wc-wind-rush 1.1s linear infinite;
+				pointer-events: none;
+			}
+			.wc-wind.w1 { top: 20px; width: 64px; animation-duration: 0.95s; animation-delay: 0s; }
+			.wc-wind.w2 { top: 54px; width: 92px; animation-duration: 1.2s; animation-delay: 0.4s; opacity: 0.65; }
+			.wc-wind.w3 { top: 88px; width: 54px; animation-duration: 0.85s; animation-delay: 0.7s; opacity: 0.5; }
+			@keyframes wc-wind-rush {
+				0% { transform: translateX(350px); opacity: 0; }
+				20% { opacity: 0.9; }
+				80% { opacity: 0.9; }
+				100% { transform: translateX(-120px); opacity: 0; }
+			}
+			.wc-lane-line {
+				position: absolute;
+				left: 0;
+				right: 0;
+				bottom: 10px;
+				height: 2px;
+				background: repeating-linear-gradient(
+					90deg,
+					rgba(245, 158, 11, 0.48) 0px,
+					rgba(245, 158, 11, 0.48) 18px,
+					transparent 18px,
+					transparent 38px
+				);
+				background-size: 38px 2px;
+				animation: wc-lane-scroll 0.36s linear infinite;
+			}
+			@keyframes wc-lane-scroll {
+				from { background-position: 0 0; }
+				to { background-position: -38px 0; }
+			}
+			.wc-truck-slot {
+				position: absolute;
+				right: 10px;
+				bottom: 18px;
+				width: 132px;
+				height: 44px;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+				animation: wc-truck-bob 1.5s ease-in-out infinite;
+			}
+			.wc-truck-slot::before {
+				content: "";
+				position: absolute;
+				inset: 8px 6px -4px 6px;
+				border-radius: 50%;
+				background: radial-gradient(ellipse, rgba(0, 0, 0, 0.55) 0%, transparent 72%);
+			}
+			.wc-truck-img {
+				height: 132px;
+				width: auto;
+				transform: rotate(90deg);
+				display: block;
+				position: relative;
+				filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.5));
+			}
+			@keyframes wc-truck-bob {
+				0%, 100% { transform: translateY(0px); }
+				50% { transform: translateY(-1.5px); }
+			}
+			.wc-bike-slot {
+				position: absolute;
+				left: 0;
+				bottom: 21px;
+				width: 78px;
+				height: 36px;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				transform: translate3d(var(--bike-x, 8px), var(--bike-y, 0px), 0) rotate(var(--bike-rot, 0deg));
+				transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+			}
+			.wc-bike-slot::before {
+				content: "";
+				position: absolute;
+				inset: 8px 8px -4px 8px;
+				border-radius: 50%;
+				background: radial-gradient(ellipse, rgba(0, 0, 0, 0.55) 0%, transparent 72%);
+			}
+			.wc-bike-img {
+				height: 76px;
+				width: auto;
+				transform: rotate(90deg);
+				display: block;
+				position: relative;
+				filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.55));
+				animation: wc-bike-vibe 0.24s ease-in-out infinite alternate;
+			}
+			@keyframes wc-bike-vibe {
+				from { transform: rotate(90deg) translateX(0px); }
+				to { transform: rotate(90deg) translateX(-1.5px); }
+			}
+			.wc-puff {
+				position: absolute;
+				left: -8px;
+				top: 50%;
+				width: 12px;
+				height: 12px;
+				margin-top: -6px;
+				border-radius: 50%;
+				background: radial-gradient(circle, rgba(255, 255, 255, 0.65) 0%, rgba(255, 255, 255, 0) 72%);
+				animation: wc-puff-trail 0.45s ease-out infinite;
+			}
+			@keyframes wc-puff-trail {
+				0% { transform: translateX(0) scale(0.6); opacity: 0.75; }
+				100% { transform: translateX(-26px) scale(1.8); opacity: 0; }
+			}
+			.wc-stage.is-overtaking .wc-bike-slot {
+				transition: transform 0.48s cubic-bezier(0.35, 0, 0.15, 1);
+				transform: translate3d(340px, -42px, 0) rotate(-3deg);
+			}
+			.wc-stage.is-overtaking .wc-truck-slot {
+				transform: translateX(-40px);
+				opacity: 0.7;
+			}
+			.wc-progress-box { width: min(326px, 86vw); }
+			.wc-bar-track {
+				width: 100%;
+				height: 7px;
+				border-radius: 999px;
+				background: rgba(255, 255, 255, 0.08);
+				overflow: hidden;
+			}
+			.wc-bar-fill {
+				width: 10%;
+				height: 100%;
+				border-radius: 999px;
+				background: linear-gradient(90deg, #f59e0b 0%, #fbbf24 55%, #22c55e 100%);
+				transition: width 0.18s ease-out;
+			}
+			.wc-bar-meta {
+				display: flex;
+				justify-content: space-between;
+				align-items: center;
+				margin-top: 10px;
+				font-size: 12px;
+				font-weight: 600;
+				color: #94a3b8;
+			}
+			.wc-bar-pct {
+				font-variant-numeric: tabular-nums;
+				font-weight: 800;
+				color: #4ade80;
+			}
+		</style>
+		<!-- 1. Platform SDK MUST load first -->
+		<script src="./assets/wecard-game.js"></script>
+		<!-- 2. WeCard API v1 bridge (only active when opened inside WeCard Lobby) -->
+		<script src="./assets/wecard-bridge.js"></script>
+	</head>
+	<body class="wc-loading">
+		<div id="wc-splash" role="status" aria-live="polite" style="display:none">
+			<div class="wc-brand">
+				<svg class="wc-brand-icon" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+					<rect x="4" y="7" width="18" height="24" rx="4" transform="rotate(-8 4 7)" fill="#1E293B" stroke="#F59E0B" stroke-width="2"/>
+					<rect x="13" y="5" width="18" height="24" rx="4" transform="rotate(6 13 5)" fill="#F59E0B"/>
+					<path d="M21 12L17.5 18H21.5L19 23.5L24.5 16.5H20.5L21 12Z" fill="#0B0E14"/>
+				</svg>
+				<span class="wc-brand-name">we<span>card</span></span>
+			</div>
+			<img class="wc-game-logo" src="./assets/ui/logo.webp" alt="OVERTAKE">
+
+			<div class="wc-stage" id="wc-stage" aria-hidden="true">
+				<div class="wc-wind w1"></div>
+				<div class="wc-wind w2"></div>
+				<div class="wc-wind w3"></div>
+				<div class="wc-lane-line"></div>
+				<div class="wc-truck-slot">
+					<img class="wc-truck-img" src="./assets/truck/bus_school_long.webp" alt="">
+				</div>
+				<div class="wc-bike-slot" id="wc-bike-slot">
+					<div class="wc-puff"></div>
+					<img class="wc-bike-img" src="./assets/bike/bike_rider.webp" alt="">
+				</div>
+			</div>
+
+			<div class="wc-progress-box">
+				<div class="wc-bar-track"><div class="wc-bar-fill" id="wc-bar-fill"></div></div>
+				<div class="wc-bar-meta">
+					<span id="wc-status-text">Warming up engine...</span>
+					<span class="wc-bar-pct" id="wc-bar-pct">10%</span>
+				</div>
+			</div>
+		</div>
+		<canvas id="canvas" tabindex="0"></canvas>
+		<script>
+(function() {
+	// Guard: standalone open without WeCard Lobby API must not start the game
+	if (!window.WeCardGame) {
+		document.body.classList.remove('wc-loading');
+		return;
+	}
+
+	var splash = document.getElementById('wc-splash');
+	if (splash) splash.style.display = 'flex';
+
+	// Single-request sprites.pack loader with relative URL resolution
+	var baseDir = new URL('./', location.href).href;
+	var origFetch = window.fetch.bind(window);
+	var packData = null;
+	window.__wcPackPct = 0;
+
+	var packPromise = origFetch('./assets/sprites.pack')
+		.then(function(resp) {
+			if (!resp.ok) throw new Error('pack ' + resp.status);
+			var total = Number(resp.headers.get('content-length')) || 5560000;
+			if (!resp.body || !resp.body.getReader) {
+				return resp.arrayBuffer().then(function(ab) {
+					window.__wcPackPct = 100;
+					return new Uint8Array(ab);
+				});
+			}
+			var reader = resp.body.getReader();
+			var chunks = [];
+			var received = 0;
+			function pump() {
+				return reader.read().then(function(res) {
+					if (res.done) {
+						var out = new Uint8Array(received);
+						var pos = 0;
+						for (var i = 0; i < chunks.length; i++) {
+							out.set(chunks[i], pos);
+							pos += chunks[i].length;
+						}
+						window.__wcPackPct = 100;
+						return out;
+					}
+					chunks.push(res.value);
+					received += res.value.length;
+					window.__wcPackPct = Math.min(99, Math.round((received / total) * 100));
+					return pump();
+				});
+			}
+			return pump();
+		})
+		.then(function(bytes) {
+			var view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+			var headerLen = view.getUint32(0, true);
+			var headerStr = new TextDecoder().decode(bytes.subarray(4, 4 + headerLen));
+			var index = JSON.parse(headerStr);
+			packData = { index: index, payload: bytes.subarray(4 + headerLen) };
+			return packData;
+		})
+		.catch(function() {
+			return null;
+		});
+
+	window.fetch = function(input, init) {
+		try {
+			var rawUrl = typeof input === 'string' ? input : (input && input.url) || '';
+			var resolved = new URL(rawUrl, baseDir).href;
+			if (resolved.indexOf(baseDir) === 0) {
+				var key = resolved.slice(baseDir.length).split('?')[0].replace(/^\/+/, '');
+				if (key.indexOf('assets/') === 0 && (key.endsWith('.webp') || key.endsWith('.png') || key === 'assets/art.json' || key === 'assets/tyres.json')) {
+					var serve = function(pd) {
+						var meta = pd && pd.index[key];
+						if (!meta) return origFetch(input, init);
+						var slice = pd.payload.subarray(meta[0], meta[0] + meta[1]);
+						return new Response(slice, { status: 200, headers: { 'Content-Type': meta[2] } });
+					};
+					if (packData) return Promise.resolve(serve(packData));
+					return packPromise.then(serve);
+				}
+			}
+		} catch (e) {}
+		return origFetch(input, init);
+	};
+
+	// Splash animation & real ioGameReady sync
+	var stage = document.getElementById('wc-stage');
+	var bikeSlot = document.getElementById('wc-bike-slot');
+	var fill = document.getElementById('wc-bar-fill');
+	var pctEl = document.getElementById('wc-bar-pct');
+	var statusEl = document.getElementById('wc-status-text');
+
+	var progress = 10;
+	var realReady = false;
+	var done = false;
+	var peekPhase = 0;
+
+	function updateBikePose() {
+		if (!bikeSlot || done) return;
+		var baseX = 6 + Math.min(1, progress / 95) * 82;
+		var peeking = progress > 35 && (peekPhase % 2 === 1);
+		var y = peeking ? -32 : 0;
+		var rot = peeking ? -7 : 0;
+		var x = peeking ? baseX + 18 : baseX;
+		bikeSlot.style.setProperty('--bike-x', x.toFixed(1) + 'px');
+		bikeSlot.style.setProperty('--bike-y', y + 'px');
+		bikeSlot.style.setProperty('--bike-rot', rot + 'deg');
+	}
+
+	var peekTimer = setInterval(function() {
+		if (done) { clearInterval(peekTimer); return; }
+		peekPhase++;
+		updateBikePose();
+	}, 780);
+
+	function setProgress(val, text) {
+		progress = Math.max(progress, Math.min(100, val));
+		if (fill) fill.style.width = progress + '%';
+		if (pctEl) pctEl.textContent = Math.round(progress) + '%';
+		if (text && statusEl) statusEl.textContent = text;
+		updateBikePose();
+	}
+
+	function checkUiShown() {
+		if (!realReady) return false;
+		var loader = document.querySelector('#io .io-loader');
+		return !loader || loader.classList.contains('out');
+	}
+
+	function finishSplash() {
+		if (done) return;
+		done = true;
+		clearInterval(timer);
+		clearInterval(peekTimer);
+		setProgress(100, 'Ready to overtake!');
+		if (stage) stage.classList.add('is-overtaking');
+		requestAnimationFrame(function() {
+			requestAnimationFrame(function() {
+				setTimeout(function() {
+					document.body.classList.remove('wc-loading');
+					if (splash) splash.classList.add('wc-hide');
+					setTimeout(function() {
+						if (splash && splash.parentNode) splash.parentNode.removeChild(splash);
+					}, 440);
+				}, 360);
+			});
+		});
+	}
+
+	var _ioReadyFn = null;
+	Object.defineProperty(window, 'ioGameReady', {
+		configurable: true,
+		get: function() {
+			return function() {
+				if (typeof _ioReadyFn === 'function') {
+					try { _ioReadyFn.apply(this, arguments); } catch (e) {}
+				}
+				realReady = true;
+				setProgress(98, 'Green light...');
+			};
+		},
+		set: function(fn) { _ioReadyFn = fn; }
+	});
+
+	var _ioErrFn = null;
+	Object.defineProperty(window, 'ioLoaderError', {
+		configurable: true,
+		get: function() {
+			return function(err) {
+				if (typeof _ioErrFn === 'function') {
+					try { _ioErrFn.apply(this, arguments); } catch (e) {}
+				}
+				if (statusEl) {
+					statusEl.textContent = String(err || 'Connection failed');
+					statusEl.style.color = '#f87171';
+				}
+			};
+		},
+		set: function(fn) { _ioErrFn = fn; }
+	});
+
+	updateBikePose();
+
+	var timer = setInterval(function() {
+		if (realReady) {
+			if (checkUiShown()) finishSplash();
+			return;
+		}
+		var packPct = Number(window.__wcPackPct || 0);
+		if (packPct < 100) {
+			var target = 10 + packPct * 0.78;
+			setProgress(Math.max(progress + 0.6, target), 'Loading assets...');
+		} else if (progress < 92) {
+			setProgress(Math.max(88, progress + 2.5), 'Preparing engine...');
+		} else if (progress < 96) {
+			setProgress(progress + 0.5, 'Connecting...');
+		}
+	}, 120);
+
+	// Disable mobile zoom/double-tap gestures outside #io
+	document.addEventListener('gesturestart', function(e) { e.preventDefault(); }, { passive: false });
+	document.addEventListener('dblclick', function(e) { e.preventDefault(); }, { passive: false });
+	var lastTouchEnd = 0;
+	document.addEventListener('touchend', function(e) {
+		if (e.target && e.target.closest && e.target.closest('#io')) return;
+		var now = Date.now();
+		if (now - lastTouchEnd <= 350) e.preventDefault();
+		lastTouchEnd = now;
+	}, { passive: false });
+	document.addEventListener('touchmove', function(e) { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
+
+	// Dynamically load UI kit and Pixi game entry only inside WeCard Lobby
+	var kitScript = document.createElement('script');
+	kitScript.src = './assets/io_kit.js';
+	kitScript.onload = function() {
+		var gameScript = document.createElement('script');
+		gameScript.type = 'module';
+		gameScript.src = './assets/index-BBSHv4N5.js';
+		document.body.appendChild(gameScript);
+	};
+	document.body.appendChild(kitScript);
+})();
+		</script>
+	</body>
+</html>

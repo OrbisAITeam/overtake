@@ -1,0 +1,9 @@
+{
+  "meta": {
+    "gameMode": "overtake",
+    "version": "1.0.0",
+    "engine": "pixijs",
+    "isWhiteLabel": false,
+    "hasBonusGame": false
+  }
+}

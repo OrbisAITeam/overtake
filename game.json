@@ -1,0 +1,13 @@
+{
+  "gameId": "overtake",
+  "name": "OVERTAKE",
+  "version": "1.0.0",
+  "template": "step",
+  "orientation": "portrait",
+  "minBet": 0.1,
+  "maxBet": 100,
+  "defaultBet": 3,
+  "currency": "gold",
+  "entry": "index.html",
+  "icon": "lobby-icon.png"
+}
