@@ -260,7 +260,7 @@
 	var packData = null;
 	window.__wcPackPct = 0;
 
-	var packPromise = origFetch('./assets/sprites.pack?v=20261228c')
+	var packPromise = origFetch('./assets/sprites.pack?v=20261228d')
 		.then(function(resp) {
 			if (!resp.ok) throw new Error('pack ' + resp.status);
 			var total = Number(resp.headers.get('content-length')) || 5560000;
