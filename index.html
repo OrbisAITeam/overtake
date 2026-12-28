@@ -260,7 +260,7 @@
 	var packData = null;
 	window.__wcPackPct = 0;
 
-	var packPromise = origFetch('./assets/sprites.pack')
+	var packPromise = origFetch('./assets/sprites.pack?v=20261228c')
 		.then(function(resp) {
 			if (!resp.ok) throw new Error('pack ' + resp.status);
 			var total = Number(resp.headers.get('content-length')) || 5560000;
@@ -533,7 +533,7 @@
 	document.addEventListener('dblclick', function(e) { e.preventDefault(); }, { passive: false });
 	var lastTouchEnd = 0;
 	document.addEventListener('touchend', function(e) {
-		if (e.target && e.target.closest && e.target.closest('#io, #wc-topbar, #wc-modal-overlay')) return;
+		if (e.target && e.target.closest && e.target.closest('#io, #wc-topbar, #wc-menu-overlay')) return;
 		var now = Date.now();
 		if (now - lastTouchEnd <= 350) e.preventDefault();
 		lastTouchEnd = now;
