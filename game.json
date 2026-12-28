@@ -5,7 +5,7 @@
   "template": "step",
   "orientation": "portrait",
   "minBet": 0.1,
-  "maxBet": 100,
+  "maxBet": 10000,
   "defaultBet": 3,
   "currency": "gold",
   "entry": "index.html",

@@ -34,10 +34,10 @@
 
   const BET_CONFIG = {
     minBetAmount: 0.1,
-    maxBetAmount: 100,
+    maxBetAmount: 10000,
     defaultBetAmount: 3,
-    maxWinAmount: 10000,
-    betPresets: [0.1, 0.2, 0.5, 1, 2, 3, 5, 10, 20, 50, 100]
+    maxWinAmount: 1000000,
+    betPresets: [0.1, 0.5, 1, 3, 5, 10, 50, 100, 500, 1000, 5000, 10000]
   };
 
   let mode = api ? 'connecting' : 'unauth';

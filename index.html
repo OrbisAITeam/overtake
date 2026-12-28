@@ -305,6 +305,36 @@
 			return null;
 		});
 
+	var blobUrls = Object.create(null);
+
+	function getPackBlob(pd, key) {
+		var meta = pd && pd.index[key];
+		if (!meta) return null;
+		// Always copy with .slice() so byteOffset === 0 (fixes iOS Safari/WebKit subarray bug)
+		var copy = pd.payload.slice(meta[0], meta[0] + meta[1]);
+		return new Blob([copy], { type: meta[2] });
+	}
+
+	window.__wcImgUrl = function(rawUrl) {
+		try {
+			var resolved = new URL(rawUrl, baseDir).href;
+			if (resolved.indexOf(baseDir) === 0) {
+				var key = resolved.slice(baseDir.length).split('?')[0].replace(/^\/+/, '');
+				if (key.indexOf('assets/') === 0 && (key.endsWith('.webp') || key.endsWith('.png'))) {
+					if (blobUrls[key]) return Promise.resolve(blobUrls[key]);
+					var makeUrl = function(pd) {
+						var b = getPackBlob(pd, key);
+						if (!b) return rawUrl;
+						blobUrls[key] = URL.createObjectURL(b);
+						return blobUrls[key];
+					};
+					return packData ? Promise.resolve(makeUrl(packData)) : packPromise.then(makeUrl);
+				}
+			}
+		} catch (e) {}
+		return Promise.resolve(rawUrl);
+	};
+
 	window.fetch = function(input, init) {
 		try {
 			var rawUrl = typeof input === 'string' ? input : (input && input.url) || '';
@@ -313,10 +343,9 @@
 				var key = resolved.slice(baseDir.length).split('?')[0].replace(/^\/+/, '');
 				if (key.indexOf('assets/') === 0 && (key.endsWith('.webp') || key.endsWith('.png') || key === 'assets/art.json' || key === 'assets/tyres.json')) {
 					var serve = function(pd) {
-						var meta = pd && pd.index[key];
-						if (!meta) return origFetch(input, init);
-						var slice = pd.payload.subarray(meta[0], meta[0] + meta[1]);
-						return new Response(slice, { status: 200, headers: { 'Content-Type': meta[2] } });
+						var b = getPackBlob(pd, key);
+						if (!b) return origFetch(input, init);
+						return new Response(b, { status: 200, headers: { 'Content-Type': b.type } });
 					};
 					if (packData) return Promise.resolve(serve(packData));
 					return packPromise.then(serve);

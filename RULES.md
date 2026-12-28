@@ -11,9 +11,9 @@
 - **template**：`step`（单人分步操作、可中途收手）
 - **currency**：`gold`（金币，最多保留 2 位小数）
 - **最低注（minBet）**：`0.1` 金币
-- **最高注（maxBet）**：`100` 金币
+- **最高注（maxBet）**：`10000` 金币
 - **默认注（defaultBet）**：`3` 金币
-- **最高派奖（maxWin）**：`10000` 金币（单局实际派奖 `min(floor(bet × multiplier × 100) / 100, 10000)`）
+- **最高派奖（maxWin）**：`1000000` 金币（单局实际派奖 `min(floor(bet × multiplier × 100) / 100, 1000000)`）
 
 ---
 
